@@ -5,6 +5,7 @@ const localizacao = document.getElementById('localizacao');
 const anoIngresso = document.getElementById('ano-ingresso');
 const formAluno = document.getElementById('formAluno');
 const modoEdicao = overlay.classList.contains('modo-edicao');
+const formacao = document.getElementById('formacao');
 
 // Abrir modal
 document.getElementById('abrir').onclick = () => {
@@ -12,14 +13,14 @@ document.getElementById('abrir').onclick = () => {
     formAluno.action = '/aluno';
     overlay.classList.add('ativo');
     dados.classList.add('ativo');
+    formacao.classList.remove('ativo', 'saiu');
     localizacao.classList.remove('ativo', 'saiu');
 };
 
 // Fechar modal
 function fecharModal() {
     overlay.classList.remove('ativo');
-    dados.classList.remove('ativo', 'saiu');
-    localizacao.classList.remove('ativo', 'saiu');
+    [dados, formacao, localizacao].forEach(m => m.classList.remove('ativo', 'saiu'));
 }
 
 // Registrar o evento nos dois botões
@@ -81,7 +82,7 @@ function validar(secao) {
 }
 
 // Remover mensagens de erro ao preencher os campos
-[dados, localizacao].forEach(secao => {
+[dados, formacao, localizacao].forEach(secao => {
     secao.addEventListener('input', (e) => {
         const campo = e.target;
         const container = campo.closest('.campo') || campo.parentElement;
@@ -115,19 +116,39 @@ document.getElementById('continuar').onclick = () => {
     localizacao.classList.add('ativo');
 };
 
-// Voltar para a etapa de dados
-document.getElementById('voltar').onclick = () => {
-    localizacao.classList.remove('ativo');
+// Dados -> Formação
+document.getElementById('continuar').onclick = () => {
+    if (!validar(dados)) return;
+
+    dados.classList.remove('ativo');
+    dados.classList.add('saiu');
+
+    formacao.classList.add('ativo');
+};
+
+// Formação -> Dados
+document.getElementById('voltarDados').onclick = () => {
+    formacao.classList.remove('ativo');
     dados.classList.remove('saiu');
     dados.classList.add('ativo');
 };
 
-// Validar antes de enviar o formulário
-formAluno.addEventListener('submit', (e) => {
-    if (!validar(localizacao)) {
-        e.preventDefault();
-    }
-});
+// Formação -> Localização
+document.getElementById('continuarFormacao').onclick = () => {
+    if (!validar(formacao)) return;
+
+    formacao.classList.remove('ativo');
+    formacao.classList.add('saiu');
+
+    localizacao.classList.add('ativo');
+};
+
+// Localização -> Formação
+document.getElementById('voltar').onclick = () => {
+    localizacao.classList.remove('ativo');
+    formacao.classList.remove('saiu');
+    formacao.classList.add('ativo');
+};
 
 // Limitar ano de ingresso ao ano atual
 anoIngresso.max = new Date().getFullYear();
@@ -203,7 +224,7 @@ cep.addEventListener('blur', async () => {
 
 // Limpar os campos do formulário
 function limparFormulario() {
-    [dados, localizacao].forEach(secao => {
+    [dados, formacao, localizacao].forEach(secao => {
         secao.querySelectorAll('input, select, textarea').forEach(campo => {
             if (campo.type === 'radio' || campo.type === 'checkbox') {
                 campo.checked = false;
@@ -220,4 +241,10 @@ function limparFormulario() {
             c.classList.remove('invalido');
         });
     });
-}
+};
+
+formAluno.addEventListener('submit', (e) => {
+    if (!validar(localizacao)) {
+        e.preventDefault();
+    }
+});

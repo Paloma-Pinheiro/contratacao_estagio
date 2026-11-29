@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -47,9 +46,22 @@
 
             <p>Consulte os alunos cadastrados e suas informações acadêmicas e de perfil.</p>
 
-            <div th:if="${sucesso}" class="mensagem sucesso" th:text="${sucesso}"></div>
-
-            <div th:if="${erro}" class="mensagem erro" th:text="${erro}"></div>
+            <div class="avisos">
+                <div th:if="${sucesso}" class="aviso sucesso" role="status">
+                    <i class="fa-solid fa-circle-check aviso-icone"></i>
+                    <span class="aviso-texto" th:text="${sucesso}"></span>
+                    <button type="button" class="aviso-fechar" aria-label="Fechar aviso">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div th:if="${erro}" class="aviso erro" role="alert">
+                    <i class="fa-solid fa-circle-exclamation aviso-icone"></i>
+                    <span class="aviso-texto" th:text="${erro}"></span>
+                    <button type="button" class="aviso-fechar" aria-label="Fechar aviso">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
 
             <div class="botao-container">
                 <button class="botao-cadastro" id="abrir">
@@ -76,9 +88,7 @@
                             <th>Renda Familiar</th>
                             <th>Semestre Atual</th>
                             <th>Ativo</th>
-                            <th>Editar</th>
                             <th>Ações</th>
-                            <th>Excluir</th>
                         </tr>
                     </thead>
 
@@ -100,48 +110,36 @@
                             <td th:text="${aluno.semestreAtual}"></td>
                             <td th:text="${aluno.ativo} ? 'Sim' : 'Não'"></td>
 
-                            <td>
-                                <a class="icon"
+                            <td class="acoes">
+                                <a class="icon editar"
                                     th:href="@{/aluno/{ra}/editar(ra=${aluno.ra})}"
                                     title="Editar aluno"
                                     aria-label="Editar aluno">
                                     <i class="fa-solid fa-pen"></i>
                                 </a>
-                            </td>
 
-                            <td>
                                 <form th:action="@{/aluno/{ra}/ativar(ra=${aluno.ra})}" method="post">
-
-                                    <button type="submit" class="icon"
-                                        th:title="${aluno.ativo} ? 'Desativar' : 'Ativar'">
-
-                                        <i class="fa-solid"
-                                            th:classappend="${aluno.ativo}
-                                            ? 'fa-pause'
-                                            : 'fa-play play'">
-                                        </i>
-
+                                    <button type="submit" class="icon alternar"
+                                        th:title="${aluno.ativo} ? 'Desativar aluno' : 'Ativar aluno'"
+                                        th:aria-label="${aluno.ativo} ? 'Desativar aluno' : 'Ativar aluno'">
+                                        <i class="fa-solid" th:classappend="${aluno.ativo} ? 'fa-pause' : 'fa-play play'"></i>
                                     </button>
-
                                 </form>
-                            </td>
 
-                            <td>
-                                <form th:action="@{/aluno/{ra}/excluir(ra=${aluno.ra})}"
-                                    method="post"
+                                <form th:action="@{/aluno/{ra}/excluir(ra=${aluno.ra})}" method="post"
                                     onsubmit="return confirm('Deseja realmente excluir este aluno?')">
-
-                                    <button type="submit" title="Excluir aluno">
+                                    <button type="submit" class="icon excluir"
+                                        title="Excluir aluno"
+                                        aria-label="Excluir aluno">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
-
                                 </form>
                             </td>
 
                         </tr>
 
                         <tr th:if="${#lists.isEmpty(listarUsuarios)}">
-                            <td colspan="16" class="sem-registros">
+                            <td colspan="14" class="sem-registros">
                                 Nenhum aluno cadastrado.
                             </td>
                         </tr>
@@ -160,13 +158,11 @@
 
     <!-- Modal de cadastro do aluno -->
 
-    <div class="overlay" id="overlay"
-        th:classappend="${modoEdicao} ? ' modo-edicao' : ''">
+    <div class="overlay" id="overlay" th:classappend="${modoEdicao} ? ' modo-edicao' : ''">
 
         <form th:action="${formAction}" method="post" id="formAluno" novalidate>
 
-            <input type="hidden" name="ativo"
-                th:value="${alunoEdicao != null ? alunoEdicao.ativo : true}">
+            <input type="hidden" name="ativo" th:value="${alunoEdicao != null ? alunoEdicao.ativo : true}">
 
             <!-- Dados do aluno -->
 
@@ -184,127 +180,138 @@
 
                     <div class="campo">
                         <label for="ra">RA</label>
-                        <input type="text" id="ra" name="ra" inputmode="numeric"
-                            pattern="[0-9]+" maxlength="13" required
-                            th:value="${alunoEdicao != null ? alunoEdicao.ra : ''}"
+                        <input type="text" id="ra" name="ra" inputmode="numeric" pattern="[0-9]+" maxlength="13"
+                            required th:value="${alunoEdicao != null ? alunoEdicao.ra : ''}"
                             th:readonly="${modoEdicao}">
                     </div>
 
                     <div class="campo">
                         <label for="nome">Nome</label>
-                        <input type="text" id="nome" name="nome"
-                            autocomplete="name" required
+                        <input type="text" id="nome" name="nome" autocomplete="name" required
                             th:value="${alunoEdicao != null ? alunoEdicao.nome : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="ano-ingresso">Ano de Ingresso</label>
-                        <input type="number" id="ano-ingresso" name="anoIngresso"
-                            min="2002" step="1" placeholder="2024" required
-                            th:value="${alunoEdicao != null ? alunoEdicao.anoIngresso : ''}">
+                        <input type="number" id="ano-ingresso" name="anoIngresso" min="2002" step="1" placeholder="2024"
+                            required th:value="${alunoEdicao != null ? alunoEdicao.anoIngresso : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="curso">Curso</label>
                         <select id="curso" name="curso" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
-                            <option value="AMS"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'AMS'}">AMS - Análise e Desenvolvimento de Sistemas</option>
-                            <option value="ADS"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'ADS'}">Análise e Desenvolvimento de Sistemas</option>
-                            <option value="COMEX"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'COMEX'}">Comércio Exterior</option>
-                            <option value="DPP"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'DPP'}">Desenvolvimento de Produtos Plásticos</option>
-                            <option value="DSM"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'DSM'}">Desenvolvimento de Software Multiplataforma</option>
-                            <option value="GRH"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'GRH'}">Gestão de Recursos Humanos</option>
-                            <option value="GE"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'GE'}">Gestão Empresarial</option>
-                            <option value="LOG"
-                                th:selected="${alunoEdicao != null and alunoEdicao.curso == 'LOG'}">Logística</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="AMS" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'AMS'}">AMS
+                                - Análise e Desenvolvimento de Sistemas</option>
+                            <option value="ADS" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'ADS'}">
+                                Análise e Desenvolvimento de Sistemas</option>
+                            <option value="COMEX" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'COMEX'}">
+                                Comércio Exterior</option>
+                            <option value="DPP" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'DPP'}">
+                                Desenvolvimento de Produtos Plásticos</option>
+                            <option value="DSM" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'DSM'}">
+                                Desenvolvimento de Software Multiplataforma</option>
+                            <option value="GRH" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'GRH'}">
+                                Gestão de Recursos Humanos</option>
+                            <option value="GE" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'GE'}">Gestão
+                                Empresarial</option>
+                            <option value="LOG" th:selected="${alunoEdicao != null and alunoEdicao.curso == 'LOG'}">
+                                Logística</option>
                         </select>
                     </div>
 
                     <div class="campo">
                         <label for="etnia">Etnia</label>
                         <select id="etnia" name="etnia" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
                             <option value="branca"
                                 th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'branca'}">Branca</option>
-                            <option value="preta"
-                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'preta'}">Preta</option>
-                            <option value="parda"
-                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'parda'}">Parda</option>
+                            <option value="preta" th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'preta'}">
+                                Preta</option>
+                            <option value="parda" th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'parda'}">
+                                Parda</option>
                             <option value="amarela"
                                 th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'amarela'}">Amarela</option>
                             <option value="indigena"
-                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'indigena'}">Indígena</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'indigena'}">Indígena
+                            </option>
                             <option value="nao-declarado"
-                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'nao-declarado'}">Prefiro não declarar</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.etnia == 'nao-declarado'}">Prefiro
+                                não declarar</option>
                         </select>
                     </div>
 
                     <div class="campo">
                         <label for="faixa-etaria">Faixa Etária</label>
                         <select id="faixa-etaria" name="faixaEtaria" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
                             <option value="ate-17"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == 'ate-17'}">Até 17 anos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == 'ate-17'}">Até 17 anos
+                            </option>
                             <option value="18-24"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '18-24'}">18 a 24 anos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '18-24'}">18 a 24 anos
+                            </option>
                             <option value="25-29"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '25-29'}">25 a 29 anos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '25-29'}">25 a 29 anos
+                            </option>
                             <option value="30-39"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '30-39'}">30 a 39 anos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '30-39'}">30 a 39 anos
+                            </option>
                             <option value="40-49"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '40-49'}">40 a 49 anos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '40-49'}">40 a 49 anos
+                            </option>
                             <option value="50+"
-                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '50+'}">50 anos ou mais</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.faixaEtaria == '50+'}">50 anos ou
+                                mais</option>
                         </select>
                     </div>
 
                     <div class="campo">
                         <label for="genero">Gênero</label>
                         <select id="genero" name="genero" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
                             <option value="feminino"
-                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'feminino'}">Feminino</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'feminino'}">Feminino
+                            </option>
                             <option value="masculino"
-                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'masculino'}">Masculino</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'masculino'}">Masculino
+                            </option>
                             <option value="nao-binario"
-                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'nao-binario'}">Não binário</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'nao-binario'}">Não binário
+                            </option>
                             <option value="outro"
                                 th:selected="${alunoEdicao != null and alunoEdicao.genero == 'outro'}">Outro</option>
                             <option value="nao-declarado"
-                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'nao-declarado'}">Prefiro não informar</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.genero == 'nao-declarado'}">Prefiro
+                                não informar</option>
                         </select>
                     </div>
 
                     <div class="campo">
                         <label for="modalidade-ingresso">Modalidade de Ingresso</label>
                         <select id="modalidade-ingresso" name="modalidadeIngresso" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
                             <option value="ampla concorrencia"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'ampla concorrencia'}">Ampla concorrência</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'ampla concorrencia'}">
+                                Ampla concorrência</option>
                             <option value="cota escola-publica"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cota escola-publica'}">Cotas - Escola pública</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cota escola-publica'}">
+                                Cotas - Escola pública</option>
                             <option value="cota racial"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cota racial'}">Cotas - Racial (PPI)</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cota racial'}">
+                                Cotas - Racial (PPI)</option>
                             <option value="cotas renda"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cotas renda'}">Cotas - Renda</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cotas renda'}">
+                                Cotas - Renda</option>
                             <option value="cotas pcd"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cotas pcd'}">Cotas - PCD</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'cotas pcd'}">
+                                Cotas - PCD</option>
                             <option value="transferencia"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'transferencia'}">Transferência</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'transferencia'}">
+                                Transferência</option>
                             <option value="outra"
-                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'outra'}">Outra</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.modalidadeIngresso == 'outra'}">Outra
+                            </option>
                         </select>
                     </div>
 
@@ -324,33 +331,35 @@
 
                     <div class="campo">
                         <label for="tentativas">Quantidade de Tentativas</label>
-                        <input type="number" id="tentativas" name="qtTentativasVestibular"
-                            min="1" max="20" step="1" required
-                            th:value="${alunoEdicao != null ? alunoEdicao.qtTentativasVestibular : ''}">
+                        <input type="number" id="tentativas" name="qtTentativasVestibular" min="1" max="20" step="1"
+                            required th:value="${alunoEdicao != null ? alunoEdicao.qtTentativasVestibular : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="renda-familiar">Renda Familiar</label>
                         <select id="renda-familiar" name="rendaFamiliar" required>
-                            <option value="" disabled
-                                th:selected="${alunoEdicao == null}">Selecione</option>
+                            <option value="" disabled th:selected="${alunoEdicao == null}">Selecione</option>
                             <option value="até 1 salário mínimo"
-                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == 'até 1 salário mínimo'}">Até 1 salário mínimo</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == 'até 1 salário mínimo'}">
+                                Até 1 salário mínimo</option>
                             <option value="1-2 salários mínimos"
-                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '1-2 salários mínimos'}">De 1 a 2 salários mínimos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '1-2 salários mínimos'}">
+                                De 1 a 2 salários mínimos</option>
                             <option value="2-3 salários mínimos"
-                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '2-3 salários mínimos'}">De 2 a 3 salários mínimos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '2-3 salários mínimos'}">
+                                De 2 a 3 salários mínimos</option>
                             <option value="3-5 salários mínimos"
-                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '3-5 salários mínimos'}">De 3 a 5 salários mínimos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '3-5 salários mínimos'}">
+                                De 3 a 5 salários mínimos</option>
                             <option value="5+ salários mínimos"
-                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '5+ salários mínimos'}">Acima de 5 salários mínimos</option>
+                                th:selected="${alunoEdicao != null and alunoEdicao.rendaFamiliar == '5+ salários mínimos'}">
+                                Acima de 5 salários mínimos</option>
                         </select>
                     </div>
 
                     <div class="campo">
                         <label for="semestre-atual">Semestre Atual</label>
-                        <input type="number" id="semestre-atual" name="semestreAtual"
-                            min="1" max="10" step="1" required
+                        <input type="number" id="semestre-atual" name="semestreAtual" min="1" max="10" step="1" required
                             th:value="${alunoEdicao != null ? alunoEdicao.semestreAtual : ''}">
                     </div>
 
@@ -358,6 +367,143 @@
 
                 <div class="area-botao">
                     <button type="button" class="continuar" id="continuar">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Formação anterior -->
+
+            <!-- Formação anterior -->
+            <div class="modal" id="formacao">
+
+                <button type="button" class="fechar" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <h2 class="titulo-cadastro">Formação Anterior</h2>
+
+                <div class="dados-cadastro">
+
+                    <div class="campo">
+                        <label for="escolaridade">Escolaridade</label>
+                        <select id="escolaridade" name="escolaridade" required>
+                            <option value="" disabled th:selected="${formacaoEdicao == null}">Selecione</option>
+
+                            <option value="medio-completo"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.escolaridade == 'medio-completo'}">
+                                Ensino médio completo
+                            </option>
+
+                            <option value="tecnico-completo"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.escolaridade == 'tecnico-completo'}">
+                                Técnico completo
+                            </option>
+
+                            <option value="superior-incompleto"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.escolaridade == 'superior-incompleto'}">
+                                Superior incompleto
+                            </option>
+
+                            <option value="superior-completo"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.escolaridade == 'superior-completo'}">
+                                Superior completo
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="escola-origem">Escola de Origem</label>
+                        <input type="text" id="escola-origem" name="escolaOrigem" maxlength="100" required
+                            th:value="${formacaoEdicao != null ? formacaoEdicao.escolaOrigem : ''}">
+                    </div>
+
+                    <div class="campo">
+                        <label for="tipo-escola">Tipo de Escola</label>
+                        <select id="tipo-escola" name="tipoescola" required>
+                            <option value="" disabled th:selected="${formacaoEdicao == null}">Selecione</option>
+
+                            <option value="PUBLICA"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.tipoescola?.name() == 'PUBLICA'}">
+                                Pública
+                            </option>
+
+                            <option value="PRIVADA"
+                                th:selected="${formacaoEdicao != null and formacaoEdicao.tipoescola?.name() == 'PRIVADA'}">
+                                Privada
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <span>Curso técnico</span>
+                        <div class="opcoes-pcd">
+                            <label>
+                                <input type="radio" name="cursoTecnico" value="true" required
+                                    th:checked="${formacaoEdicao != null and formacaoEdicao.cursoTecnico}"> Sim
+                            </label>
+
+                            <label>
+                                <input type="radio" name="cursoTecnico" value="false" required
+                                    th:checked="${formacaoEdicao != null and !formacaoEdicao.cursoTecnico}"> Não
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <span>Técnico em TI</span>
+                        <div class="opcoes-pcd">
+                            <label>
+                                <input type="radio" name="tecnicoTI" value="true" required
+                                    th:checked="${formacaoEdicao != null and formacaoEdicao.tecnicoTI}"> Sim
+                            </label>
+
+                            <label>
+                                <input type="radio" name="tecnicoTI" value="false" required
+                                    th:checked="${formacaoEdicao != null and !formacaoEdicao.tecnicoTI}"> Não
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <span>Possui graduação</span>
+                        <div class="opcoes-pcd">
+                            <label>
+                                <input type="radio" name="possuiGraduacao" value="true" required
+                                    th:checked="${formacaoEdicao != null and formacaoEdicao.possuiGraduacao}"> Sim
+                            </label>
+
+                            <label>
+                                <input type="radio" name="possuiGraduacao" value="false" required
+                                    th:checked="${formacaoEdicao != null and !formacaoEdicao.possuiGraduacao}"> Não
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <span>Graduação em TI</span>
+                        <div class="opcoes-pcd">
+                            <label>
+                                <input type="radio" name="graduacaoTI" value="true" required
+                                    th:checked="${formacaoEdicao != null and formacaoEdicao.graduacaoTI}"> Sim
+                            </label>
+
+                            <label>
+                                <input type="radio" name="graduacaoTI" value="false" required
+                                    th:checked="${formacaoEdicao != null and !formacaoEdicao.graduacaoTI}"> Não
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="area-botao botoes-etapa">
+                    <button type="button" class="continuar voltar" id="voltarDados" aria-label="Voltar">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <button type="button" class="continuar" id="continuarFormacao" aria-label="Continuar">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
@@ -378,36 +524,31 @@
 
                     <div class="campo">
                         <label for="cep">CEP</label>
-                        <input type="text" id="cep" name="cep" inputmode="numeric"
-                            maxlength="9" placeholder="00000-000" required
-                            th:value="${localizacaoEdicao != null ? localizacaoEdicao.cep : ''}">
+                        <input type="text" id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000"
+                            required th:value="${localizacaoEdicao != null ? localizacaoEdicao.cep : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="numero">Número</label>
-                        <input type="text" id="numero" name="numero"
-                            maxlength="10" required
+                        <input type="text" id="numero" name="numero" maxlength="10" required
                             th:value="${localizacaoEdicao != null ? localizacaoEdicao.numero : ''}">
                     </div>
 
                     <div class="campo largo">
                         <label for="endereco">Endereço</label>
-                        <input type="text" id="endereco" name="endereco"
-                            maxlength="100" required
+                        <input type="text" id="endereco" name="endereco" maxlength="100" required
                             th:value="${localizacaoEdicao != null ? localizacaoEdicao.endereco : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="bairro">Bairro</label>
-                        <input type="text" id="bairro" name="bairro"
-                            maxlength="60" required
+                        <input type="text" id="bairro" name="bairro" maxlength="60" required
                             th:value="${localizacaoEdicao != null ? localizacaoEdicao.bairro : ''}">
                     </div>
 
                     <div class="campo">
                         <label for="cidade">Cidade</label>
-                        <input type="text" id="cidade" name="cidade"
-                            maxlength="60" required
+                        <input type="text" id="cidade" name="cidade" maxlength="60" required
                             th:value="${localizacaoEdicao != null ? localizacaoEdicao.cidade : ''}">
                     </div>
 
@@ -415,8 +556,7 @@
                         <label for="complemento">
                             Complemento <small>(opcional)</small>
                         </label>
-                        <input type="text" id="complemento" name="complemento"
-                            maxlength="60"
+                        <input type="text" id="complemento" name="complemento" maxlength="60"
                             th:value="${localizacaoEdicao != null ? localizacaoEdicao.complemento : ''}">
                     </div>
 
@@ -424,13 +564,11 @@
 
                 <div class="area-botao botoes-etapa">
 
-                    <button type="button" class="continuar voltar" id="voltar"
-                        aria-label="Voltar">
+                    <button type="button" class="continuar voltar" id="voltar" aria-label="Voltar">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
 
-                    <button type="submit" class="continuar" id="finalizar"
-                        th:title="${textoBotao}"
+                    <button type="submit" class="continuar" id="finalizar" th:title="${textoBotao}"
                         th:aria-label="${textoBotao}">
                         <i class="fa-solid fa-check"></i>
                     </button>
@@ -444,6 +582,8 @@
     </div>
 
     <script src="/js/aluno.js"></script>
+    <script th:src="@{/js/aviso.js}"></script>
 
 </body>
+
 </html>

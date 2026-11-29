@@ -86,33 +86,6 @@ li {
     border-bottom: none;
 }
 
-/* AÇÕES */
-.acoes {
-    white-space: nowrap !important;
-}
-
-.icon {
-    border: none;
-    outline: none;
-    cursor: pointer;
-    background-color: transparent;
-    font-size: large;
-    margin: 0 4px;
-    transition: transform 0.2s ease;
-}
-
-.icon:hover {
-    transform: scale(1.1);
-}
-
-.editar {
-    color: #005C6D;
-}
-
-.excluir {
-    color: #FF3B30;
-}
-
 /* STATUS */
 .status {
     display: inline-block;

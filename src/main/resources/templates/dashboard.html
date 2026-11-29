@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +17,6 @@
     <div id="conteiner">
         <div class="menu">
             <div class="img">
-                <!-- <div class="logo"></div> -->
                 <img src="/img/logo-cps-2022.svg" alt="" class="logo">
             </div>
             <div class="titulo">
@@ -31,36 +29,136 @@
                 <li><a th:href="@{/contratos}">Contratos</a></li>
             </ul>
         </div>
+
         <div class="content">
             <h1>Visão Geral</h1>
             <span class="divisao"></span>
 
-            <p>Resumo dos cadastros de alunos, empresas e contratos de estágio.</p>
+            <p class="subtitulo">Resumo dos cadastros de alunos, empresas e contratos de estágio.</p>
 
+            <!-- INDICADORES PRINCIPAIS -->
             <div class="kpi-container">
-                <div class="lote1">
-                    <div class="kpi-card">
-                        <div class="kpi-titulo"><span>Alunos ativos</span></div>
-                        <p th:text="${alunosAtivos}"></p>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-titulo"><span>Contratos ativos</span></div>
-                        <p th:text="${contratosAtivos}"></p>
-                    </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Alunos ativos</span>
+                    <strong class="kpi-valor" th:text="${alunosAtivos}">0</strong>
+                    <span class="kpi-detalhe" th:text="|de ${totalAlunos} cadastrados|"></span>
                 </div>
-                <div class="lote2">
-                    <div class="kpi-card">
-                        <div class="kpi-titulo"><span>Empresas ativas</span></div>
-                        <p th:text="${empresasAtivas}"></p>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-titulo"><span>Contratos próximos do encerramento</span></div>
-                        <p th:text="${contratosVencendo}"></p>
-                    </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Alunos em estágio</span>
+                    <strong class="kpi-valor" th:text="|${taxaEstagio}%|">0%</strong>
+                    <span class="kpi-detalhe" th:text="|${alunosEmEstagio} com contrato ativo|"></span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Alunos sem estágio</span>
+                    <strong class="kpi-valor" th:text="${alunosSemEstagio}">0</strong>
+                    <span class="kpi-detalhe">ativos e disponíveis</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Empresas ativas</span>
+                    <strong class="kpi-valor" th:text="${empresasAtivas}">0</strong>
+                    <span class="kpi-detalhe" th:text="|${empresasComContrato} com estagiários|"></span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Contratos ativos</span>
+                    <strong class="kpi-valor" th:text="${contratosAtivos}">0</strong>
+                    <span class="kpi-detalhe" th:text="|média de ${cargaHorariaMedia}h de carga horária|"></span>
+                </div>
+                <div class="kpi-card" th:classappend="${contratosVencendo > 0} ? ' alerta'">
+                    <span class="kpi-titulo">Encerrando em breve</span>
+                    <strong class="kpi-valor" th:text="${contratosVencendo}">0</strong>
+                    <span class="kpi-detalhe" th:text="|nos próximos ${diasAlerta} dias|"></span>
+                </div>
+                <div class="kpi-card" th:classappend="${contratosVencidos > 0} ? ' perigo'">
+                    <span class="kpi-titulo">Contratos vencidos</span>
+                    <strong class="kpi-valor" th:text="${contratosVencidos}">0</strong>
+                    <span class="kpi-detalhe">ativos com término passado</span>
                 </div>
             </div>
 
             <hr class="separador">
+
+            <!-- DISTRIBUIÇÕES -->
+            <div class="paineis">
+                <section class="painel">
+                    <h2>Contratos por modalidade</h2>
+                    <ul class="barras">
+                        <li th:each="m : ${modalidades}">
+                            <div class="barra-rotulo">
+                                <span th:text="${m.key}"></span>
+                                <strong th:text="${m.value}"></strong>
+                            </div>
+                            <div class="barra-trilho">
+                                <div class="barra"
+                                    th:style="|width: ${contratosAtivos == 0 ? 0 : m.value * 100 / contratosAtivos}%|">
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="painel">
+                    <h2>Empresas com mais estagiários</h2>
+                    <p class="vazio" th:if="${#lists.isEmpty(rankingEmpresas)}">Nenhum contrato ativo.</p>
+                    <ul class="barras" th:unless="${#lists.isEmpty(rankingEmpresas)}">
+                        <li th:each="item : ${rankingEmpresas}">
+                            <div class="barra-rotulo">
+                                <span th:text="${item.nome}"></span>
+                                <strong th:text="${item.total}"></strong>
+                            </div>
+                            <div class="barra-trilho">
+                                <div class="barra"
+                                    th:style="|width: ${item.total * 100 / rankingEmpresas[0].total}%|"></div>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="painel">
+                    <h2>Cursos com mais estagiários</h2>
+                    <p class="vazio" th:if="${#lists.isEmpty(rankingCursos)}">Nenhum contrato ativo.</p>
+                    <ul class="barras" th:unless="${#lists.isEmpty(rankingCursos)}">
+                        <li th:each="item : ${rankingCursos}">
+                            <div class="barra-rotulo">
+                                <span th:text="${item.nome ?: 'Não informado'}"></span>
+                                <strong th:text="${item.total}"></strong>
+                            </div>
+                            <div class="barra-trilho">
+                                <div class="barra"
+                                    th:style="|width: ${item.total * 100 / rankingCursos[0].total}%|"></div>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- PRÓXIMOS ENCERRAMENTOS -->
+            <section class="painel painel-largo">
+                <h2 th:text="|Próximos encerramentos (${diasAlerta} dias)|">Próximos encerramentos</h2>
+                <p class="vazio" th:if="${#lists.isEmpty(proximosEncerramentos)}">
+                    Nenhum contrato encerrando nesse período.
+                </p>
+                <table class="tabela" th:unless="${#lists.isEmpty(proximosEncerramentos)}">
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Empresa</th>
+                            <th>Cargo</th>
+                            <th>Término</th>
+                            <th>Faltam</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${proximosEncerramentos}">
+                            <td th:text="${c.aluno.nome}"></td>
+                            <td th:text="${c.empresa.razaoSocial}"></td>
+                            <td th:text="${c.cargo}"></td>
+                            <td th:text="${#temporals.format(c.dataTermino, 'dd/MM/yyyy')}"></td>
+                            <td th:with="dias=${diasRestantes[c.id]}"
+                                th:text="${dias == 0 ? 'hoje' : dias + (dias == 1 ? ' dia' : ' dias')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
         </div>
     </div>
 </body>

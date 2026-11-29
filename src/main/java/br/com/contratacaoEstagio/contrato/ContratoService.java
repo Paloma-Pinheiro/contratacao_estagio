@@ -96,6 +96,28 @@ public class ContratoService {
     }
 
     @Transactional
+    public Contrato alternarStatus(Long id) {
+        Contrato contrato = contratoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Contrato não encontrado."
+                ));
+
+        // Só reativa se o aluno e a empresa do contrato estiverem ativos
+        if (!contrato.isAtivo()
+                && (!contrato.getAluno().isAtivo() || !contrato.getEmpresa().isAtivo())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O contrato só pode ser ativado se o aluno "
+                            + "e a empresa estiverem ativos."
+            );
+        }
+
+        contrato.setAtivo(!contrato.isAtivo());
+        return contratoRepository.save(contrato);
+    }
+
+    @Transactional
     public void excluirContrato(Long id) {
 
         Contrato contrato = contratoRepository.findById(id)

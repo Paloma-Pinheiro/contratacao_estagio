@@ -1,6 +1,8 @@
 
 package br.com.contratacaoEstagio.aluno;
 
+import br.com.contratacaoEstagio.formacao.FormacaoAnterior;
+import br.com.contratacaoEstagio.formacao.FormacaoAnteriorService;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
 
@@ -17,12 +19,15 @@ public class AlunoPageController {
 
     private final AlunoService alunoService;
     private final LocalizacaoService localizacaoService;
+    private final FormacaoAnteriorService formacaoService;
 
     public AlunoPageController(
             AlunoService alunoService,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            FormacaoAnteriorService formacaoService) {
         this.alunoService = alunoService;
         this.localizacaoService = localizacaoService;
+        this.formacaoService = formacaoService;
     }
 
     @GetMapping("/aluno")
@@ -58,6 +63,8 @@ public class AlunoPageController {
         model.addAttribute("textoBotao", "Salvar alterações");
         model.addAttribute("alunoEdicao", aluno);
         model.addAttribute("localizacaoEdicao", localizacoes.get(0));
+        model.addAttribute("formacaoEdicao",
+                formacaoService.buscarPorAluno(ra).orElse(null));
 
         return "aluno/aluno";
     }
@@ -66,9 +73,10 @@ public class AlunoPageController {
     public String cadastrar(
             @ModelAttribute Aluno aluno,
             @ModelAttribute Localizacao localizacao,
+            @ModelAttribute FormacaoAnterior formacao,
             RedirectAttributes redirectAttributes) {
 
-        if (!alunoService.cadastrarComLocalizacao(aluno, localizacao)) {
+        if (!alunoService.cadastrarComLocalizacao(aluno, localizacao, formacao)) {
             redirectAttributes.addFlashAttribute(
                     "erro", "Já existe um aluno cadastrado com esse RA.");
             return "redirect:/aluno";
@@ -85,10 +93,11 @@ public class AlunoPageController {
             @PathVariable String ra,
             @ModelAttribute Aluno aluno,
             @ModelAttribute Localizacao localizacao,
+            @ModelAttribute FormacaoAnterior formacao,
             RedirectAttributes redirectAttributes) {
 
         boolean atualizado = alunoService.atualizarComLocalizacao(
-                ra, aluno, localizacao);
+                ra, aluno, localizacao, formacao);
 
         if (!atualizado) {
             redirectAttributes.addFlashAttribute(

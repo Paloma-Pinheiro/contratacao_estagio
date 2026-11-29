@@ -95,28 +95,6 @@
     border-bottom: none;
 }
 
-.icon {
-    border: none;
-    outline: none;
-
-    background: transparent;
-
-    color: #FF3B30;
-    font-size: large;
-
-    cursor: pointer;
-
-    transition: .2s;
-}
-
-.icon:hover {
-    transform: scale(1.1);
-}
-
-.play {
-    color: #28a745;
-}
-
 .overlay {
     position: fixed;
     inset: 0;
@@ -408,4 +386,8 @@
 
 .continuar.voltar:hover {
     background: #e8eef0;
+}
+
+#formAluno {
+    display: contents;
 }

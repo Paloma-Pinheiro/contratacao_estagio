@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.contratacaoEstagio.formacao.FormacaoAnterior;
+import br.com.contratacaoEstagio.formacao.FormacaoAnteriorService;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoRepository;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
@@ -19,14 +21,17 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final LocalizacaoRepository localizacaoRepository;
     private final LocalizacaoService localizacaoService;
+    private final FormacaoAnteriorService formacaoService;
 
     public AlunoService(
             AlunoRepository alunoRepository,
             LocalizacaoRepository localizacaoRepository,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            FormacaoAnteriorService formacaoService) {
         this.alunoRepository = alunoRepository;
         this.localizacaoRepository = localizacaoRepository;
         this.localizacaoService = localizacaoService;
+        this.formacaoService = formacaoService;
     }
 
     public Aluno cadastrar(Aluno aluno) {
@@ -34,7 +39,10 @@ public class AlunoService {
     }
 
     @Transactional
-    public boolean cadastrarComLocalizacao(Aluno aluno, Localizacao localizacao) {
+    public boolean cadastrarComLocalizacao(
+            Aluno aluno,
+            Localizacao localizacao,
+            FormacaoAnterior formacao) {
         if (verificarRa(aluno.getRa())) {
             return false;
         }
@@ -42,6 +50,7 @@ public class AlunoService {
         Aluno alunoSalvo = alunoRepository.save(aluno);
         localizacao.setAluno(alunoSalvo);
         localizacaoService.cadastrar(localizacao);
+        formacaoService.salvarParaAluno(alunoSalvo.getRa(), formacao);
 
         return true;
     }
@@ -50,7 +59,8 @@ public class AlunoService {
     public boolean atualizarComLocalizacao(
             String ra,
             Aluno dadosAtualizados,
-            Localizacao dadosLocalizacao) {
+            Localizacao dadosLocalizacao,
+            FormacaoAnterior dadosFormacao) {
 
         List<Localizacao> localizacoes = localizacaoService.buscarPorAlunoRa(ra);
 
@@ -62,6 +72,7 @@ public class AlunoService {
         dadosLocalizacao.setAluno(alunoAtualizado);
         localizacaoService.atualizar(
                 localizacoes.get(0).getId(), dadosLocalizacao);
+        formacaoService.salvarParaAluno(ra, dadosFormacao);
 
         return true;
     }
@@ -125,6 +136,7 @@ public class AlunoService {
         }
 
         localizacaoRepository.deleteByAluno_Ra(ra);
+        formacaoService.excluirPorAluno(ra);
         alunoRepository.deleteById(ra);
     }
 }

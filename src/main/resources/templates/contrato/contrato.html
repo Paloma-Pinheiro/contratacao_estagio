@@ -52,10 +52,22 @@
                 suas informações e sua situação atual.
             </p>
 
-            <div th:if="${sucesso}" class="status ativo"
-                role="status" th:text="${sucesso}"></div>
-            <div th:if="${erro}" class="mensagem-erro status inativo"
-                role="alert" th:text="${erro}"></div>
+            <div class="avisos">
+                <div th:if="${sucesso}" class="aviso sucesso" role="status">
+                    <i class="fa-solid fa-circle-check aviso-icone"></i>
+                    <span class="aviso-texto" th:text="${sucesso}"></span>
+                    <button type="button" class="aviso-fechar" aria-label="Fechar aviso">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div th:if="${erro}" class="aviso erro" role="alert">
+                    <i class="fa-solid fa-circle-exclamation aviso-icone"></i>
+                    <span class="aviso-texto" th:text="${erro}"></span>
+                    <button type="button" class="aviso-fechar" aria-label="Fechar aviso">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
 
             <!-- BOTÃO DE CADASTRO -->
             <div class="botao-container">
@@ -121,27 +133,29 @@
 
                             <!-- AÇÕES -->
                             <td class="acoes">
-
                                 <a class="icon editar"
+                                    th:href="@{/contratos/{id}/editar(id=${contrato.id})}"
                                     title="Editar contrato"
-                                    aria-label="Editar contrato"
-                                    th:href="@{/contratos/{id}/editar(id=${contrato.id})}">
-                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    aria-label="Editar contrato">
+                                    <i class="fa-solid fa-pen"></i>
                                 </a>
 
-                                <form
-                                    th:action="@{/contratos/{id}/excluir(id=${contrato.id})}"
-                                    method="post"
-                                    style="display: inline"
-                                    onsubmit="return confirm('Tem certeza que deseja excluir este contrato?')">
-                                    <button type="submit"
-                                        class="icon excluir"
+                                <form th:action="@{/contratos/{id}/ativar(id=${contrato.id})}" method="post">
+                                    <button type="submit" class="icon alternar"
+                                        th:title="${contrato.ativo} ? 'Desativar contrato' : 'Ativar contrato'"
+                                        th:aria-label="${contrato.ativo} ? 'Desativar contrato' : 'Ativar contrato'">
+                                        <i class="fa-solid" th:classappend="${contrato.ativo} ? 'fa-pause' : 'fa-play play'"></i>
+                                    </button>
+                                </form>
+
+                                <form th:action="@{/contratos/{id}/excluir(id=${contrato.id})}" method="post"
+                                    onsubmit="return confirm('Deseja realmente excluir este contrato?')">
+                                    <button type="submit" class="icon excluir"
                                         title="Excluir contrato"
                                         aria-label="Excluir contrato">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
                                 </form>
-
                             </td>
 
                         </tr>
@@ -343,6 +357,7 @@
     </div>
 
     <script th:src="@{/js/contrato.js}"></script>
+    <script th:src="@{/js/aviso.js}"></script>
 
 </body>
 </html>

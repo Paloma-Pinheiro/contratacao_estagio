@@ -77,6 +77,24 @@ public class ContratoPageController {
         return "redirect:/contratos";
     }
 
+    @PostMapping("/contratos/{id}/ativar")
+    public String alternarStatus(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Contrato contrato = contratoService.alternarStatus(id);
+            redirectAttributes.addFlashAttribute(
+                    "sucesso",
+                    contrato.isAtivo()
+                            ? "Contrato ativado com sucesso."
+                            : "Contrato desativado com sucesso.");
+        } catch (ResponseStatusException exception) {
+            adicionarErro(redirectAttributes, exception);
+        }
+
+        return "redirect:/contratos";
+    }
+
     @PostMapping("/contratos/{id}/excluir")
     public String excluir(
             @PathVariable Long id,

@@ -156,3 +156,164 @@ body {
     display: inline-block;
     margin-bottom: 30px;
 }
+
+/* AVISOS (sucesso / erro) */
+.avisos {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2000;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.aviso {
+    --cor-aviso: #28a745;
+    --fundo-icone: #dff3e4;
+
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px 14px 18px 16px;
+
+    background-color: #fff;
+    border-left: 5px solid var(--cor-aviso);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+
+    color: #333;
+    font-family: "Roboto Slab", serif;
+    font-size: 15px;
+
+    pointer-events: auto;
+    animation: aviso-entrar 0.35s ease-out;
+}
+
+.aviso.erro {
+    --cor-aviso: #dc3545;
+    --fundo-icone: #fde1df;
+}
+
+.aviso .aviso-icone {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+    background-color: var(--fundo-icone);
+    color: var(--cor-aviso);
+    font-size: 18px;
+}
+
+.aviso-texto {
+    flex: 1;
+    line-height: 1.35;
+}
+
+.aviso-fechar {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.aviso-fechar:hover {
+    color: #333;
+}
+
+/* Barra de tempo até o aviso sumir */
+.aviso::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background-color: var(--cor-aviso);
+    opacity: 0.35;
+    transform-origin: left;
+    animation: aviso-tempo 5s linear forwards;
+}
+
+.aviso:hover::after {
+    animation-play-state: paused;
+}
+
+.aviso.saindo {
+    animation: aviso-sair 0.3s ease-in forwards;
+}
+
+@keyframes aviso-entrar {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes aviso-sair {
+    to { opacity: 0; transform: translateX(40px); }
+}
+
+@keyframes aviso-tempo {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+/* AÇÕES DAS TABELAS (aluno, empresa e contratos) */
+.acoes {
+    white-space: nowrap !important;
+}
+
+.acoes form {
+    display: inline;
+}
+
+.icon {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: large;
+    margin: 0 4px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    text-decoration: none;
+}
+
+.icon:hover {
+    transform: scale(1.1);
+}
+
+.icon.editar,
+.icon.editar i {
+    color: #28a745;
+}
+
+.icon.alternar,
+.icon.alternar i {
+    color: #FF3B30;
+}
+
+.icon.alternar .play {
+    color: #28a745;
+}
+
+.icon.excluir,
+.icon.excluir i {
+    color: #FF3B30;
+}
