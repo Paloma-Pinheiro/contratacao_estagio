@@ -58,8 +58,15 @@
 }
 
 .mensagem.erro {
-    background-color: #ffebee;
-    color: #b71c1c;
+    display: inline-block;
+    min-width: 60px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #a12622;
+    background-color: #fde1df;
+    margin: 12px 0 0;
 }
 
 .tabela-container {

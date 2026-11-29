@@ -11,6 +11,18 @@
     margin-bottom: 20px;
 }
 
+.mensagem.erro {
+    display: inline-block;
+    min-width: 60px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #a12622;
+    background-color: #fde1df;
+    margin-top: 12px;
+}
+
 .divisao {
     display: inline-block;
     width: 70%;
@@ -137,6 +149,8 @@
 .modal {
     font-family: "Roboto Slab", serif;
     position: absolute;
+    top: 50%;
+    left: 50%;
     width: 90%;
     max-width: 550px;
     height: auto;
@@ -149,18 +163,18 @@
 
     opacity: 0;
     visibility: hidden;
-    transform: translateX(100px);
+    transform: translate(-50%, -50%) translateX(100px);
     transition: transform 0.4s, opacoty 0.4s, visibility 0.4s;
 }
 
 .modal.ativo {
     opacity: 1;
     visibility: visible;
-    transform: translateX(0);
+    transform: translate(-50%, -50%) translateX(0);
 }
 
 .modal.saiu {
-    transform: translateX(-100px);
+    transform: translate(-50%, -50%) translateX(-100px);
 }
 
 :root {

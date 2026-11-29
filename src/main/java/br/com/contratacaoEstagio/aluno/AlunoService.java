@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.contratacaoEstagio.contrato.ContratoRepository;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoRepository;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
@@ -19,14 +20,17 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final LocalizacaoRepository localizacaoRepository;
     private final LocalizacaoService localizacaoService;
+    private final ContratoRepository contratoRepository;
 
     public AlunoService(
             AlunoRepository alunoRepository,
             LocalizacaoRepository localizacaoRepository,
-            LocalizacaoService localizacaoService) {
+            LocalizacaoService localizacaoService,
+            ContratoRepository contratoRepository) {
         this.alunoRepository = alunoRepository;
         this.localizacaoRepository = localizacaoRepository;
         this.localizacaoService = localizacaoService;
+        this.contratoRepository = contratoRepository;
     }
 
     public Aluno cadastrar(Aluno aluno) {
@@ -52,17 +56,26 @@ public class AlunoService {
             Aluno dadosAtualizados,
             Localizacao dadosLocalizacao) {
 
+        Aluno aluno = alunoRepository.findById(ra)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aluno não encontrado."));
+
         List<Localizacao> localizacoes = localizacaoService.buscarPorAlunoRa(ra);
 
-        if (localizacoes.size() != 1) {
+        if (localizacoes.size() > 1) {
             return false;
         }
 
-        Aluno alunoAtualizado = atualizar(ra, dadosAtualizados);
-        dadosLocalizacao.setAluno(alunoAtualizado);
-        localizacaoService.atualizar(
-                localizacoes.get(0).getId(), dadosLocalizacao);
+        dadosLocalizacao.setAluno(aluno);
+        if (localizacoes.isEmpty()) {
+            localizacaoService.cadastrar(dadosLocalizacao);
+        } else {
+            localizacaoService.atualizar(
+                    localizacoes.get(0).getId(), dadosLocalizacao);
+        }
 
+        aplicarAtualizacao(aluno, dadosAtualizados);
+        alunoRepository.save(aluno);
         return true;
     }
 
@@ -71,6 +84,11 @@ public class AlunoService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Aluno não encontrado."));
 
+        aplicarAtualizacao(aluno, dadosAtualizados);
+        return alunoRepository.save(aluno);
+    }
+
+    private void aplicarAtualizacao(Aluno aluno, Aluno dadosAtualizados) {
         aluno.setAnoIngresso(dadosAtualizados.getAnoIngresso());
         aluno.setNome(dadosAtualizados.getNome());
         aluno.setAtivo(dadosAtualizados.isAtivo());
@@ -83,14 +101,13 @@ public class AlunoService {
         aluno.setQtTentativasVestibular(dadosAtualizados.getQtTentativasVestibular());
         aluno.setRendaFamiliar(dadosAtualizados.getRendaFamiliar());
         aluno.setSemestreAtual(dadosAtualizados.getSemestreAtual());
-
-        return alunoRepository.save(aluno);
     }
 
     @Transactional
     public void desativar(String ra) {
         Aluno aluno = alunoRepository.findById(ra)
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado: " + ra));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aluno não encontrado."));
 
         aluno.setAtivo(false);
         alunoRepository.save(aluno);
@@ -99,7 +116,8 @@ public class AlunoService {
     @Transactional
     public void Ativar(String ra) {
         Aluno aluno = alunoRepository.findById(ra)
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado: " + ra));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aluno não encontrado."));
 
         aluno.setAtivo(!aluno.isAtivo());
         alunoRepository.save(aluno);
@@ -122,6 +140,12 @@ public class AlunoService {
         if (!alunoRepository.existsById(ra)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Aluno não encontrado.");
+        }
+
+        if (contratoRepository.existsByAluno_Ra(ra)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir o aluno porque existem contratos vinculados.");
         }
 
         localizacaoRepository.deleteByAluno_Ra(ra);

@@ -4,12 +4,14 @@ package br.com.contratacaoEstagio.aluno;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -41,14 +43,15 @@ public class AlunoPageController {
             Model model) {
 
         Aluno aluno = alunoService.buscarPorRa(ra)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Aluno não encontrado: " + ra));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aluno não encontrado."));
 
         var localizacoes = localizacaoService.buscarPorAlunoRa(ra);
 
-        if (localizacoes.size() != 1) {
-            throw new IllegalStateException(
-                    "O aluno deve possuir exatamente uma localização.");
+        if (localizacoes.size() > 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O aluno possui mais de uma localização cadastrada.");
         }
 
         model.addAttribute("listarUsuarios", alunoService.listarTodos());
@@ -57,7 +60,9 @@ public class AlunoPageController {
         model.addAttribute("tituloFormulario", "Editar Aluno");
         model.addAttribute("textoBotao", "Salvar alterações");
         model.addAttribute("alunoEdicao", aluno);
-        model.addAttribute("localizacaoEdicao", localizacoes.get(0));
+        if (!localizacoes.isEmpty()) {
+            model.addAttribute("localizacaoEdicao", localizacoes.get(0));
+        }
 
         return "aluno/aluno";
     }
@@ -93,7 +98,7 @@ public class AlunoPageController {
         if (!atualizado) {
             redirectAttributes.addFlashAttribute(
                     "erro",
-                    "Não foi possível atualizar: o aluno deve possuir exatamente uma localização.");
+                    "Não foi possível atualizar: o aluno possui mais de uma localização cadastrada.");
             return "redirect:/aluno";
         }
 
@@ -121,10 +126,16 @@ public class AlunoPageController {
             @PathVariable String ra,
             RedirectAttributes redirectAttributes) {
 
-        alunoService.excluirPorRa(ra);
-
-        redirectAttributes.addFlashAttribute(
-                "sucesso", "Aluno excluído com sucesso.");
+        try {
+            alunoService.excluirPorRa(ra);
+            redirectAttributes.addFlashAttribute(
+                    "sucesso", "Aluno excluído com sucesso.");
+        } catch (ResponseStatusException exception) {
+            String mensagem = exception.getReason() != null
+                    ? exception.getReason()
+                    : "Não foi possível excluir o aluno.";
+            redirectAttributes.addFlashAttribute("erro", mensagem);
+        }
 
         return "redirect:/aluno";
     }
