@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import br.com.contratacaoEstagio.formacao.FormacaoAnterior;
+import br.com.contratacaoEstagio.formacao.FormacaoAnteriorService;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
 
@@ -29,6 +31,9 @@ class AlunoPageControllerTest {
 
     @Mock
     private LocalizacaoService localizacaoService;
+
+    @Mock
+    private FormacaoAnteriorService formacaoService;
 
     @Mock
     private Model model;
@@ -87,11 +92,12 @@ class AlunoPageControllerTest {
         when(alunoService.atualizarComLocalizacao(
                 org.mockito.ArgumentMatchers.eq("RA123"),
                 org.mockito.ArgumentMatchers.any(Aluno.class),
-                org.mockito.ArgumentMatchers.any(Localizacao.class)))
+                org.mockito.ArgumentMatchers.any(Localizacao.class),
+                org.mockito.ArgumentMatchers.any(FormacaoAnterior.class)))
                 .thenReturn(false);
 
         String redirect = controller.atualizar(
-                "RA123", new Aluno(), new Localizacao(), redirectAttributes);
+                "RA123", new Aluno(), new Localizacao(), new FormacaoAnterior(), redirectAttributes);
 
         assertEquals("redirect:/aluno", redirect);
         verify(redirectAttributes).addFlashAttribute(

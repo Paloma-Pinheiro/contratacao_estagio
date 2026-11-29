@@ -1,10 +1,10 @@
-package com.example.estagio_contratar;
+package br.com.contratacaoEstagio;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class EstagioContratarApplicationTests {
+class ContratacaoEstagioApplicationTests {
 
 	@Test
 	void contextLoads() {

@@ -68,6 +68,8 @@ public class AlunoPageController {
         if (!localizacoes.isEmpty()) {
             model.addAttribute("localizacaoEdicao", localizacoes.get(0));
         }
+        model.addAttribute("formacaoEdicao",
+                formacaoService.buscarPorAluno(ra).orElse(null));
 
         return "aluno/aluno";
     }

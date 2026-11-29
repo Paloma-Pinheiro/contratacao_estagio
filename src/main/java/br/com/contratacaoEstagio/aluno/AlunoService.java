@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.contratacaoEstagio.contrato.ContratoRepository;
+import br.com.contratacaoEstagio.formacao.FormacaoAnterior;
+import br.com.contratacaoEstagio.formacao.FormacaoAnteriorService;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoRepository;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
@@ -21,16 +23,19 @@ public class AlunoService {
     private final LocalizacaoRepository localizacaoRepository;
     private final LocalizacaoService localizacaoService;
     private final ContratoRepository contratoRepository;
+    private final FormacaoAnteriorService formacaoService;
 
     public AlunoService(
             AlunoRepository alunoRepository,
             LocalizacaoRepository localizacaoRepository,
             LocalizacaoService localizacaoService,
-            ContratoRepository contratoRepository) {
+            ContratoRepository contratoRepository,
+            FormacaoAnteriorService formacaoService) {
         this.alunoRepository = alunoRepository;
         this.localizacaoRepository = localizacaoRepository;
         this.localizacaoService = localizacaoService;
         this.contratoRepository = contratoRepository;
+        this.formacaoService = formacaoService;
     }
 
     public Aluno cadastrar(Aluno aluno) {
@@ -78,6 +83,7 @@ public class AlunoService {
             localizacaoService.atualizar(
                     localizacoes.get(0).getId(), dadosLocalizacao);
         }
+        formacaoService.salvarParaAluno(ra, dadosFormacao);
 
         aplicarAtualizacao(aluno, dadosAtualizados);
         alunoRepository.save(aluno);

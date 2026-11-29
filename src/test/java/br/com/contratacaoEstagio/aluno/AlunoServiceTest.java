@@ -22,6 +22,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.contratacaoEstagio.contrato.ContratoRepository;
+import br.com.contratacaoEstagio.formacao.FormacaoAnterior;
+import br.com.contratacaoEstagio.formacao.FormacaoAnteriorService;
 import br.com.contratacaoEstagio.localizacao.Localizacao;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoRepository;
 import br.com.contratacaoEstagio.localizacao.LocalizacaoService;
@@ -41,6 +43,9 @@ class AlunoServiceTest {
     @Mock
     private ContratoRepository contratoRepository;
 
+    @Mock
+    private FormacaoAnteriorService formacaoService;
+
     @InjectMocks
     private AlunoService alunoService;
 
@@ -52,7 +57,7 @@ class AlunoServiceTest {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> alunoService.atualizarComLocalizacao(
-                        "RA-inexistente", new Aluno(), new Localizacao()));
+                        "RA-inexistente", new Aluno(), new Localizacao(), new FormacaoAnterior()));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         verify(localizacaoService, never()).buscarPorAlunoRa("RA-inexistente");
@@ -80,7 +85,7 @@ class AlunoServiceTest {
         when(alunoRepository.save(aluno)).thenReturn(aluno);
 
         boolean atualizado = alunoService.atualizarComLocalizacao(
-                "RA123", dadosAtualizados, localizacao);
+                "RA123", dadosAtualizados, localizacao, new FormacaoAnterior());
 
         assertTrue(atualizado);
         assertSame(aluno, localizacao.getAluno());
@@ -104,7 +109,7 @@ class AlunoServiceTest {
         when(alunoRepository.save(aluno)).thenReturn(aluno);
 
         boolean atualizado = alunoService.atualizarComLocalizacao(
-                "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao);
+                "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao, new FormacaoAnterior());
 
         assertTrue(atualizado);
         assertSame(aluno, dadosLocalizacao.getAluno());
@@ -123,7 +128,7 @@ class AlunoServiceTest {
                 .thenReturn(List.of(primeira, segunda));
 
         boolean atualizado = alunoService.atualizarComLocalizacao(
-                "RA123", aluno("RA123", "Nome atualizado"), new Localizacao());
+                "RA123", aluno("RA123", "Nome atualizado"), new Localizacao(), new FormacaoAnterior());
 
         assertFalse(atualizado);
         assertEquals("Nome antigo", aluno.getNome());
@@ -150,7 +155,7 @@ class AlunoServiceTest {
         assertThrows(
                 IllegalStateException.class,
                 () -> alunoService.atualizarComLocalizacao(
-                        "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao));
+                        "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao, new FormacaoAnterior()));
 
         assertEquals("Nome antigo", aluno.getNome());
         verify(alunoRepository, never()).save(aluno);
@@ -168,7 +173,7 @@ class AlunoServiceTest {
         assertThrows(
                 IllegalStateException.class,
                 () -> alunoService.atualizarComLocalizacao(
-                        "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao));
+                        "RA123", aluno("RA123", "Nome atualizado"), dadosLocalizacao, new FormacaoAnterior()));
 
         assertEquals("Nome antigo", aluno.getNome());
         verify(alunoRepository, never()).save(aluno);
