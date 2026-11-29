@@ -35,3 +35,4 @@ build/
 
 ##DataBase
 **/application-local.properties
+/bin/

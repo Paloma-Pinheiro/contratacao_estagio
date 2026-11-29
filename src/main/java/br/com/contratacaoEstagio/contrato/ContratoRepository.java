@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import br.com.contratacaoEstagio.dashboard.ItemContagem;
 
 public interface ContratoRepository extends JpaRepository<Contrato, Long>{
+    boolean existsByAluno_Ra(String ra);
     boolean existsByEmpresa_Id(Long empresaId);
     Long countByativoTrue();
     long countByAtivoTrueAndDataTerminoBetween(LocalDate inicio, LocalDate fim);

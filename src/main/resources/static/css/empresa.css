@@ -46,6 +46,29 @@
     background-color: #00788d;
 }
 
+.mensagem {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 5px;
+}
+
+.mensagem.sucesso {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.mensagem.erro {
+    display: inline-block;
+    min-width: 60px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #a12622;
+    background-color: #fde1df;
+    margin: 12px 0 0;
+}
+
 .tabela-container {
     display: block;
     width: 100%;
